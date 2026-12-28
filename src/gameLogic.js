@@ -162,7 +162,7 @@ function buildEmojiGrid(guesses, answer) {
     .join('\n')
 }
 
-/** Formatted, LinkedIn-ready share text: emoji grid plus a short caption. */
+/** Formatted share text: emoji grid plus a short caption, ready to paste anywhere. */
 export function shareResult({ guesses, answer, won, hintsUsed = 0, date = new Date() }) {
   const grid = buildEmojiGrid(guesses, answer)
   const maxGuesses = getMaxGuesses(answer.length)

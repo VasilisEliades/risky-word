@@ -1,21 +1,11 @@
 import { useState } from 'react'
 import { MAX_GUESSES_CAP, shareResult } from '../gameLogic'
 
-// The native share sheet is only useful on touch devices: that's where an
-// app like LinkedIn's is likely to be registered as a share target. On a
-// laptop/desktop (even ones that technically implement navigator.share),
-// the OS panel just lists Mail/Copilot/etc. with no LinkedIn option, so we
-// skip straight to the clipboard + web-tab fallback there instead.
-const isTouchDevice =
-  typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
-const supportsNativeShare =
-  typeof navigator !== 'undefined' && typeof navigator.share === 'function' && isTouchDevice
-
 /**
  * Stats modal: doubles as the end-of-game result screen (opened
  * automatically on win/loss) and the anytime "view my stats" screen
  * (opened from the header icon). The answer/definition reveal and share
- * button only appear once today's game is actually finished, so opening
+ * box only appear once today's game is actually finished, so opening
  * it mid-game never spoils the word.
  */
 function StatsModal({ open, onClose, status, guesses, wordEntry, stats, maxGuesses, hintsUsed }) {
@@ -27,26 +17,15 @@ function StatsModal({ open, onClose, status, guesses, wordEntry, stats, maxGuess
   const won = status === 'won'
   const winPct = stats.gamesPlayed > 0 ? Math.round((stats.gamesWon / stats.gamesPlayed) * 100) : 0
   const maxCount = Math.max(1, ...Object.values(stats.guessDistribution))
+  const shareText = finished ? shareResult({ guesses, answer: wordEntry.word, won, hintsUsed }) : ''
 
-  async function handleShare() {
-    const text = shareResult({ guesses, answer: wordEntry.word, won, hintsUsed })
-
-    if (supportsNativeShare) {
-      try {
-        await navigator.share({ text })
-        return
-      } catch (err) {
-        if (err.name === 'AbortError') return
-      }
-    }
-
+  async function handleCopy() {
     try {
-      await navigator.clipboard.writeText(text)
+      await navigator.clipboard.writeText(shareText)
       setCopyState('copied')
+      setTimeout(() => setCopyState('idle'), 2000)
     } catch {
       setCopyState('error')
-    } finally {
-      window.open('https://www.linkedin.com/feed/?shareActive=true', '_blank', 'noopener,noreferrer')
     }
   }
 
@@ -134,32 +113,22 @@ function StatsModal({ open, onClose, status, guesses, wordEntry, stats, maxGuess
 
         {finished ? (
           <>
-            <button type="button" className="modal__share" onClick={handleShare}>
-              <span aria-hidden="true">🔗</span>{' '}
-              {supportsNativeShare ? 'Share Result' : 'Share on LinkedIn'}
+            <label className="share-box">
+              <span className="share-box__label">Your result — copy and paste it anywhere</span>
+              <textarea
+                className="share-box__text"
+                value={shareText}
+                readOnly
+                rows={shareText.split('\n').length}
+                onFocus={(e) => e.target.select()}
+              />
+            </label>
+            <button type="button" className="modal__share" onClick={handleCopy}>
+              <span aria-hidden="true">📋</span> {copyState === 'copied' ? 'Copied!' : 'Copy result'}
             </button>
-            {supportsNativeShare && (
-              <p className="modal__copy-note">Pick LinkedIn from the share sheet to post there.</p>
-            )}
-            {!supportsNativeShare && copyState !== 'error' && (
-              <p className="modal__copy-note">
-                {copyState === 'copied' ? (
-                  <>
-                    Copied! Switch to the LinkedIn tab and press <strong>Ctrl/Cmd+V</strong> to paste
-                    it.
-                  </>
-                ) : (
-                  <>
-                    LinkedIn doesn’t auto-fill posts, so this copies your result and opens LinkedIn —
-                    press <strong>Ctrl/Cmd+V</strong> there to paste it in.
-                  </>
-                )}
-              </p>
-            )}
-            {!supportsNativeShare && copyState === 'error' && (
+            {copyState === 'error' && (
               <p className="modal__copy-note modal__copy-note--error">
-                Couldn’t copy automatically — switch to the LinkedIn tab and type your result
-                manually, or copy it here first.
+                Couldn’t copy automatically — tap the box above, select all, and copy it manually.
               </p>
             )}
             <p className="modal__next">Come back tomorrow for the next risk.</p>
