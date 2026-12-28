@@ -1,157 +1,85 @@
-// London Insurance Market word list for Risky Word.
-// Each entry's `word` must be uppercase A-Z only, length 5-12.
 export const WORDS = [
-  {
-    word: 'BINDER',
-    definition:
-      'A temporary agreement giving evidence of insurance cover, put in place until the full policy is issued.',
-  },
-  {
-    word: 'LINESLIP',
-    definition:
-      'An agreement used at Lloyd’s allowing a broker to place a risk with a group of underwriters under agreed terms.',
-  },
-  {
-    word: 'FACULTATIVE',
-    definition:
-      'Reinsurance placed for a single, specific risk, negotiated separately rather than under a standing treaty.',
-  },
-  {
-    word: 'SYNDICATE',
-    definition:
-      'A group of underwriting members, often at Lloyd’s, who pool capital and capacity to accept insurance risk.',
-  },
-  {
-    word: 'UNDERWRITER',
-    definition:
-      'The individual who assesses and accepts risk on behalf of an insurer, deciding terms and pricing.',
-  },
-  {
-    word: 'COVERHOLDER',
-    definition:
-      'A company authorised by a Lloyd’s managing agent to enter into contracts of insurance on its behalf.',
-  },
-  {
-    word: 'AGGREGATE',
-    definition:
-      'The total amount an insurer will pay for all claims within a policy period, capping cumulative exposure.',
-  },
-  {
-    word: 'SUBROGATION',
-    definition:
-      'The insurer’s right, after paying a claim, to pursue a third party responsible for the loss.',
-  },
-  {
-    word: 'SANCTIONS',
-    definition:
-      'Legal restrictions imposed by governments or bodies that insurers must screen for before providing cover.',
-  },
-  {
-    word: 'REINSURANCE',
-    definition:
-      'Insurance bought by an insurer to transfer part of its own risk to another insurer.',
-  },
-  {
-    word: 'EXCESS',
-    definition:
-      'The amount of a claim the policyholder must bear before the insurer’s liability begins.',
-  },
-  {
-    word: 'TREATY',
-    definition:
-      'A standing reinsurance agreement covering a whole category of business automatically, rather than risk by risk.',
-  },
-  {
-    word: 'PLACING',
-    definition:
-      'The process of a broker arranging cover for a client by presenting the risk to underwriters.',
-  },
-  {
-    word: 'PREMIUM',
-    definition:
-      'The amount paid by a policyholder to an insurer in exchange for cover.',
-  },
-  {
-    word: 'LIABILITY',
-    definition:
-      'Legal responsibility for injury or damage to a third party, and the class of insurance covering it.',
-  },
-  {
-    word: 'EXPOSURE',
-    definition:
-      'The extent to which an insured or insurer is subject to the risk of financial loss.',
-  },
-  {
-    word: 'CAPACITY',
-    definition:
-      'The maximum amount of risk an insurer or the market is able or willing to underwrite.',
-  },
-  {
-    word: 'RETENTION',
-    definition:
-      'The portion of risk an insurer or insured keeps for its own account rather than transferring it.',
-  },
-  {
-    word: 'BORDEREAUX',
-    definition:
-      'A detailed report, usually from a coverholder or MGA, listing premiums, claims or exposures.',
-  },
-  {
-    word: 'CEDENT',
-    definition:
-      'An insurer that passes some of its risk to a reinsurer under a reinsurance contract.',
-  },
-  {
-    word: 'INDEMNITY',
-    definition:
-      'The principle of restoring a policyholder to the same financial position they were in before a loss.',
-  },
-  {
-    word: 'ENDORSEMENT',
-    definition:
-      'A document that amends the terms, conditions or cover of an existing insurance policy.',
-  },
-  {
-    word: 'DEDUCTIBLE',
-    definition:
-      'A set amount deducted from a claim payment, borne by the insured before the insurer pays the balance.',
-  },
-  {
-    word: 'ARBITRATION',
-    definition:
-      'A formal process for resolving disputes between parties to a policy outside of the court system.',
-  },
-  {
-    word: 'CATASTROPHE',
-    definition:
-      'A severe, often large-scale event causing significant insured losses, such as a hurricane or earthquake.',
-  },
-  {
-    word: 'RETROCESSION',
-    definition:
-      'Reinsurance purchased by a reinsurer to transfer part of the risk it has itself assumed.',
-  },
-  {
-    word: 'FRANCHISE',
-    definition:
-      'A policy clause under which the insurer pays nothing until a loss exceeds a set threshold, then pays in full.',
-  },
-  {
-    word: 'ADJUSTER',
-    definition:
-      'A professional who investigates and assesses insurance claims to determine the insurer’s liability.',
-  },
-  {
-    word: 'PERIL',
-    definition:
-      'A specific cause of loss, such as fire or flood, that a policy may cover or exclude.',
-  },
-  {
-    word: 'DISCLOSURE',
-    definition:
-      'The duty of a proposer to reveal all material facts relevant to an insurer’s assessment of a risk.',
-  },
-]
-
-export const MIN_WORD_LENGTH = Math.min(...WORDS.map((entry) => entry.word.length))
-export const MAX_WORD_LENGTH = Math.max(...WORDS.map((entry) => entry.word.length))
+  { word: "CLAIM", slot: 0, definition: "A formal demand by a policyholder for payment or a contractual benefit following an insured event." },
+  { word: "PERIL", slot: 1, definition: "A harmful event that may be covered or excluded under a contract of insurance or reinsurance." },
+  { word: "LIMIT", slot: 2, definition: "The maximum amount an insurer or reinsurer will pay under a policy, either in total or for a specific section." },
+  { word: "CEDED", slot: 3, definition: "Risk that has been transferred from the original insurer to a reinsurer under a reinsurance arrangement." },
+  { word: "QUOTA", slot: 4, definition: "A fixed percentage of risk and premium shared between cedant and reinsurer — the basis of a quota share treaty." },
+  { word: "FLOAT", slot: 5, definition: "Investment income earned by insurers on premiums held in trust before claims fall due for payment." },
+  { word: "EXCESS", slot: 6, definition: "The portion of a loss the insured must bear before the insurer becomes liable to pay. If the loss falls below the excess, the insured bears it entirely." },
+  { word: "TREATY", slot: 7, definition: "A reinsurance agreement under which the cedant agrees to offer, and the reinsurer agrees to accept, all risks of a certain type within a defined class." },
+  { word: "BROKER", slot: 8, definition: "An intermediary who acts as agent for the insured or reinsured to arrange cover with insurers or syndicates in the market." },
+  { word: "CEDANT", slot: 9, definition: "An insurer or syndicate that transfers a portion of its risk exposure to a reinsurer under a reinsurance contract." },
+  { word: "POLICY", slot: 10, definition: "The formal written wording of a contract of insurance or reinsurance setting out all terms, conditions and exclusions." },
+  { word: "MARINE", slot: 11, definition: "A class of insurance covering ships, cargo, freight and maritime liability risks — one of the oldest classes written in the London Market." },
+  { word: "LAYERS", slot: 12, definition: "Sections of an insurance programme stacking above one another — for example five million excess of one million." },
+  { word: "BINDER", slot: 13, definition: "In the London Market, short for binding authority — an agreement delegating authority to a coverholder to bind risks on behalf of a managing agent." },
+  { word: "RUNOFF", slot: 14, definition: "The process of managing and settling claims on a book of business that is no longer writing new risks." },
+  { word: "PLACED", slot: 15, definition: "A risk is successfully placed when a broker has secured the required level of underwriter commitment in the market." },
+  { word: "CESSION", slot: 16, definition: "A specific risk exposure transferred from a cedant to a reinsurer under the terms of a reinsurance treaty." },
+  { word: "PLACING", slot: 17, definition: "The process by which a broker presents a risk to underwriters and secures insurance or reinsurance cover for a client." },
+  { word: "PREMIUM", slot: 18, definition: "The price charged by an insurer or reinsurer for providing cover — stated before or after deduction of brokerage and other costs." },
+  { word: "RESERVE", slot: 19, definition: "Funds set aside by an insurer or reinsurer to meet outstanding claims, unreported losses and associated settlement expenses." },
+  { word: "INSURED", slot: 20, definition: "The person or entity covered under a contract of insurance — also referred to as the policyholder where there is a single insured." },
+  { word: "BINDING", slot: 21, definition: "The act of entering into a contract of insurance, typically by a coverholder exercising delegated underwriting authority." },
+  { word: "RENEWAL", slot: 22, definition: "The continuation of an insurance contract for a further period, normally subject to review of terms, conditions and premium." },
+  { word: "SALVAGE", slot: 23, definition: "Property rescued from loss or damage on land or at sea — or the award paid for voluntarily saving property from a marine peril." },
+  { word: "ACTUARY", slot: 24, definition: "A professional who uses mathematics and statistics to assess financial risk and calculate insurance premiums and reserves." },
+  { word: "HARDENING", slot: 25, definition: "A market condition where premiums rise and coverage terms tighten due to reduced supply of capacity relative to demand." },
+  { word: "SOFTENING", slot: 26, definition: "A market condition where premiums fall and coverage terms broaden as competition increases among insurers for available business." },
+  { word: "SOLVENCY", slot: 27, definition: "The ability of an insurer to meet all its financial obligations to policyholders and claimants as they fall due." },
+  { word: "LINESLIP", slot: 28, definition: "A facility under which one or more managing agents delegate underwriting authority to another managing agent or insurer for business introduced by a named Lloyd's broker." },
+  { word: "BORDEREAUX", slot: 29, definition: "A detailed schedule prepared by a coverholder listing risks bound and premiums collected or claims paid — typically submitted monthly or quarterly to the managing agent." },
+  { word: "AGGREGATE", slot: 30, definition: "The total of limits, premiums or retentions across a defined period — as in aggregate excess of loss reinsurance where both excess and limit are expressed as annual totals." },
+  { word: "WARRANTY", slot: 31, definition: "A condition in a policy under which the insured promises a particular state of affairs exists or will be maintained. Breach allows the insurer to deny liability from the date of breach." },
+  { word: "CAPACITY", slot: 32, definition: "The maximum level of insurance or reinsurance a member, syndicate or market can underwrite — expressed as a premium income limit." },
+  { word: "EXPOSURE", slot: 33, definition: "The degree to which an insurer or reinsurer is vulnerable to potential loss from a risk or a combination of risks." },
+  { word: "CASUALTY", slot: 34, definition: "Another term for liability insurance, covering the insured against claims brought by third parties for injury or damage they have suffered." },
+  { word: "ENDORSEMENT", slot: 35, definition: "A document attached to a policy or slip recording an agreed amendment to the terms of the insurance or reinsurance contract." },
+  { word: "BROKERAGE", slot: 36, definition: "Commission paid to a broker for placing an insurance or reinsurance contract — agreed by the insurer and paid by the insured as part of the gross premium." },
+  { word: "FRANCHISE", slot: 37, definition: "A threshold below which no payment is made, but above which the insurer pays the full amount of the loss — different from an excess where only the excess amount is paid." },
+  { word: "OVERRIDER", slot: 38, definition: "Additional commission paid to a broker on top of standard brokerage, typically based on the overall volume or profitability of business placed with an insurer." },
+  { word: "DISCOVERY", slot: 39, definition: "The period after a policy expires during which claims may still be reported and covered — most relevant to claims-made liability policies." },
+  { word: "DRAWDOWN", slot: 40, definition: "The reduction in available underwriting capacity under a facility such as a binding authority or lineslip as risks are written against it." },
+  { word: "SYNDICATE", slot: 41, definition: "A group of underwriting members at Lloyd's accepting insurance and reinsurance risks under a single syndicate number, managed by a managing agent on their behalf." },
+  { word: "RETENTION", slot: 42, definition: "The portion of risk an insurer keeps for its own account rather than passing to a reinsurer. The insured may themselves insure this retained amount with another carrier." },
+  { word: "INCEPTION", slot: 43, definition: "The start date of an insurance or reinsurance contract — the point from which cover commences and the policy period begins." },
+  { word: "REINSURER", slot: 44, definition: "An insurer that accepts risk transferred from another insurer or reinsurer in exchange for a share of the original premium." },
+  { word: "PORTFOLIO", slot: 45, definition: "The total collection of risks held by an insurer or reinsurer across all classes and territories at any given point in time." },
+  { word: "INDEMNITY", slot: 46, definition: "The principle that insurance restores the insured to the same financial position as before their loss — no better and no worse, subject to policy terms." },
+  { word: "EXCLUSION", slot: 47, definition: "A policy provision removing cover for a specified type of loss, peril or circumstance. Certain exclusions can be bought back on payment of additional premium." },
+  { word: "LIABILITY", slot: 48, definition: "A class of insurance protecting the insured against claims brought by third parties — or by employees in the case of employers liability." },
+  { word: "SANCTIONS", slot: 49, definition: "Legal prohibitions restricting insurance transactions with certain countries, individuals or entities — a major compliance obligation for London Market underwriters." },
+  { word: "TERRORISM", slot: 50, definition: "A specialist class of London Market insurance covering losses caused by acts of political violence — often written as standalone cover following exclusions in property policies." },
+  { word: "COINSURER", slot: 51, definition: "One of two or more insurers each taking a proportional share of the same risk on the same policy — the standard model in the London subscription market." },
+  { word: "EXTENSION", slot: 52, definition: "A policy amendment that broadens the scope or lengthens the duration of cover, usually in exchange for an additional premium." },
+  { word: "RETROCESSION", slot: 53, definition: "The reinsurance of a reinsurer by another reinsurer — a further transfer of risk down the chain to spread exposure more widely." },
+  { word: "DEDUCTIBLE", slot: 54, definition: "An amount deducted from a claims payment that the insured must bear — has the same practical effect as an excess, with the insured carrying the first portion of any loss." },
+  { word: "SUBROGATION", slot: 55, definition: "The right of an insurer who has paid a claim to stand in the place of the insured and pursue any third party responsible for the loss — up to the value of the claim paid." },
+  { word: "FACULTATIVE", slot: 56, definition: "Reinsurance arranged on a case by case basis for a specific individual risk, as opposed to automatic acceptance under a treaty." },
+  { word: "COVERHOLDER", slot: 57, definition: "A business authorised by a Lloyd's managing agent under a binding authority to accept risks and issue insurance documentation on behalf of syndicate members." },
+  { word: "REINSURANCE", slot: 58, definition: "A contract under which one insurer transfers part of its risk to another insurer in exchange for a premium — used to manage exposure and protect capital." },
+  { word: "UNDERWRITER", slot: 59, definition: "The individual responsible for assessing, pricing and accepting insurance or reinsurance risks on behalf of a syndicate, insurer or reinsurer." },
+  { word: "PROPORTIONAL", slot: 60, definition: "A reinsurance structure where both premiums and losses are shared between cedant and reinsurer in agreed proportions — as in a quota share or surplus treaty." },
+  { word: "SUBSCRIPTION", slot: 61, definition: "The London Market practice of spreading a single risk across multiple underwriters, each taking a percentage line — with a lead underwriter setting the terms." },
+  { word: "INTERMEDIARY", slot: 62, definition: "Any party acting between an insured and an insurer in arranging cover — typically a broker or a coverholder acting as an agent of the insurer." },
+  { word: "ACCUMULATION", slot: 63, definition: "A concentration of insured risks in one location or class that could all be affected by a single loss event — a key exposure management concern." },
+  { word: "CATASTROPHE", slot: 64, definition: "A large scale loss event — natural or manmade — generating significant insured losses across many policies simultaneously." },
+  { word: "REINSTATEMENT", slot: 65, definition: "The restoration of policy limits following their reduction or exhaustion by a loss — usually available on payment of an additional reinstatement premium." },
+  { word: "FRONTING", slot: 66, definition: "An arrangement where a licensed insurer issues a policy on behalf of another party such as a captive, to satisfy local regulatory or contractual requirements." },
+  { word: "PARAMETRIC", slot: 67, definition: "A form of insurance that pays a pre-agreed sum when a defined trigger is met — such as wind speed or rainfall — regardless of the actual loss incurred." },
+  { word: "DELEGATED", slot: 68, definition: "Authority granted by a managing agent to a third party such as a coverholder to bind risks, handle claims or perform other underwriting functions on their behalf." },
+  { word: "ATTRITION", slot: 69, definition: "The steady erosion of underwriting profitability caused by the frequency of small and medium sized claims rather than large individual losses." },
+  { word: "LONGTAIL", slot: 70, definition: "Business where claims take many years to emerge and be settled — such as liability or professional indemnity — as opposed to short tail classes like property." },
+  { word: "WORDINGS", slot: 71, definition: "The precise contractual language in an insurance policy defining what is covered, what is excluded and the conditions that apply." },
+  { word: "JETTISON", slot: 72, definition: "The deliberate act of throwing cargo overboard to save a vessel from peril — a classic example of a general average act covered under marine policies." },
+  { word: "FORTUITY", slot: 73, definition: "The requirement that an insured loss must be accidental rather than deliberate — a fundamental condition for a valid insurance claim." },
+  { word: "ESTOPPEL", slot: 74, definition: "A legal principle preventing a party from taking a position inconsistent with one they have previously held, on which another party has relied to their detriment." },
+  { word: "INCURRED", slot: 75, definition: "The total of paid and outstanding claims for a given period — representing known losses to the insurer whether or not they have yet been settled." },
+  { word: "LEVERAGE", slot: 76, definition: "The ratio of premium written to capital held — a measure of how much risk an insurer is carrying relative to its financial resources." },
+  { word: "OCCURRENCE", slot: 77, definition: "An event triggering cover under a liability policy — under occurrence-based policies cover applies to events happening during the policy period regardless of when the claim is made." },
+  { word: "CAPTIVE", slot: 78, definition: "An insurer wholly owned by the organisation it covers — used as a risk financing tool to retain risk within a group rather than placing it in the open market." },
+  { word: "AVIATION", slot: 79, definition: "A specialist London Market class covering aircraft hulls, airline liability, general aviation and aerospace risks." },
+  { word: "UMBRELLA", slot: 80, definition: "A policy providing additional liability cover above the limits of the insured's underlying policies — responding once those primary limits are exhausted." },
+  { word: "WHOLESALE", slot: 81, definition: "Insurance distributed through professional intermediaries such as Lloyd's brokers rather than sold directly to the end customer." },
+  { word: "DEMURRAGE", slot: 82, definition: "A charge imposed when a vessel is detained beyond its agreed loading or unloading time — a risk relevant to cargo and marine liability underwriters." },
+];

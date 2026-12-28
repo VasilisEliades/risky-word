@@ -1,11 +1,11 @@
-/** Top bar: wordmark on the left, streak + stats icon on the right. */
-function Header({ streak, onStatsClick }) {
+import logoMark from '../assets/logo.svg?no-inline'
+
+/** Top bar: wordmark on the left, streak + help/stats/settings icons on the right. */
+function Header({ streak, onHelpClick, onStatsClick, onSettingsClick }) {
   return (
     <header className="header">
       <div className="header__brand">
-        <span className="header__mark" aria-hidden="true">
-          🎯
-        </span>
+        <img className="header__mark" src={logoMark} alt="" width="28" height="28" />
         <h1 className="header__title">Risky Word</h1>
       </div>
 
@@ -20,11 +20,31 @@ function Header({ streak, onStatsClick }) {
         <button
           type="button"
           className="header__icon-btn"
+          onClick={onHelpClick}
+          aria-label="How to play"
+          title="How to play"
+        >
+          ❓
+        </button>
+
+        <button
+          type="button"
+          className="header__icon-btn"
           onClick={onStatsClick}
           aria-label="Statistics"
           title="Statistics"
         >
           📊
+        </button>
+
+        <button
+          type="button"
+          className="header__icon-btn"
+          onClick={onSettingsClick}
+          aria-label="Settings"
+          title="Settings"
+        >
+          ⚙️
         </button>
       </div>
     </header>

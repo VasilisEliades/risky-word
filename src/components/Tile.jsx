@@ -12,11 +12,12 @@ const FLIP_BG_VAR = {
  */
 function Tile({ letter = '', status = 'empty', animate = false, delay = 0 }) {
   const isEvaluated = status === 'correct' || status === 'present' || status === 'absent'
+  const isLocked = status === 'locked'
 
   const className = [
     'tile',
-    animate ? 'tile--flip' : isEvaluated ? `tile--${status}` : '',
-    !animate && !isEvaluated && letter ? 'tile--filled' : '',
+    animate ? 'tile--flip' : isEvaluated ? `tile--${status}` : isLocked ? 'tile--locked' : '',
+    !animate && !isEvaluated && !isLocked && letter ? 'tile--filled' : '',
   ]
     .filter(Boolean)
     .join(' ')

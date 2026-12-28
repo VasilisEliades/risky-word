@@ -4,7 +4,12 @@
 import { WORDS } from './words'
 
 const EPOCH_UTC = Date.UTC(2024, 0, 1) // anchor date for day-numbering
-export const MAX_GUESSES = 6
+
+// The highest number of guesses any word length can grant (see
+// getMaxGuesses) — used to size the lifetime guess-distribution histogram,
+// which must have a fixed bucket range regardless of which day's word
+// length produced a given result.
+export const MAX_GUESSES_CAP = 8
 
 const STATUS_PRIORITY = { absent: 0, present: 1, correct: 2 }
 const SHARE_EMOJI = { correct: '🟩', present: '🟨', absent: '⬜' }
@@ -23,14 +28,37 @@ function daysSinceEpoch(date = new Date()) {
   return Math.floor((utcMidnight - EPOCH_UTC) / 86400000)
 }
 
-/** The word entry ({ word, definition }) assigned to today (or a given date). */
+/**
+ * The word entry ({ word, slot, definition }) assigned to today (or a given
+ * date).
+ *
+ * Each word carries a permanent `slot` number, assigned once when it's
+ * added and never reused or renumbered — selection is keyed off that slot,
+ * not the word's position in the array. This keeps the scheme append-safe:
+ * adding new words (always with the next unused slot number) only ever
+ * extends the cycle for dates beyond the current one; it never reshuffles
+ * which word a past or in-progress day already showed. If a word is later
+ * removed, any date that would have landed on its now-missing slot rolls
+ * forward to the next slot that still exists (wrapping around), so a gap
+ * never breaks the lookup.
+ */
 export function getDailyWord(date = new Date(), wordList = WORDS) {
-  const index = ((daysSinceEpoch(date) % wordList.length) + wordList.length) % wordList.length
-  return wordList[index]
+  const slots = [...new Set(wordList.map((entry) => entry.slot))].sort((a, b) => a - b)
+  const cycleLength = slots[slots.length - 1] + 1
+  const target = ((daysSinceEpoch(date) % cycleLength) + cycleLength) % cycleLength
+  const slot = slots.find((s) => s >= target) ?? slots[0]
+  return wordList.find((entry) => entry.slot === slot)
+}
+
+/** Guess allowance scales with word length: longer terms get more tries. */
+export function getMaxGuesses(wordLength) {
+  if (wordLength <= 7) return 6
+  if (wordLength <= 10) return 7
+  return 8
 }
 
 /**
- * Wordle-style two-pass evaluation, correctly handling repeated letters.
+ * London Market Insurance word game–style two-pass evaluation, correctly handling repeated letters.
  * `guess` and `answer` must be the same length. Returns an array of
  * 'correct' | 'present' | 'absent', one per letter of `guess`.
  */
@@ -76,6 +104,58 @@ export function getKeyboardStatuses(guesses, answer) {
   return statuses
 }
 
+/** Positions that have come back 'correct' in any guess submitted so far. */
+export function getCorrectPositions(guesses, answer) {
+  const correct = new Set()
+  for (const guess of guesses) {
+    evaluateGuess(guess, answer).forEach((status, i) => {
+      if (status === 'correct') correct.add(i)
+    })
+  }
+  return correct
+}
+
+/**
+ * Interleaves the player's typed letters (only the editable slots) with any
+ * hint-revealed letters at their fixed positions, producing an array of
+ * length `wordLength` — one entry per column, '' where nothing has been
+ * typed yet. Callers that need the full guess as a plain string (only valid
+ * once every column is filled) should join() the result themselves; joining
+ * early would collapse the as-yet-blank columns and shift letters out of
+ * place.
+ */
+export function assembleGuess(typed, lockedPositions, wordLength) {
+  const letters = new Array(wordLength).fill(null)
+  for (const [pos, letter] of Object.entries(lockedPositions)) {
+    letters[Number(pos)] = letter
+  }
+  let cursor = 0
+  for (let i = 0; i < wordLength; i++) {
+    if (letters[i] == null) {
+      letters[i] = typed[cursor] ?? ''
+      cursor++
+    }
+  }
+  return letters
+}
+
+/**
+ * Masks the Clue hint's text so it can't just hand over the answer: any
+ * whole word that exactly matches the target, or shares its first 5
+ * letters (catching plurals/derivatives like BROKER/BROKERAGE), is replaced
+ * with underscores of the same length.
+ */
+export function maskDefinition(definition, answer) {
+  const answerUpper = answer.toUpperCase()
+  const prefix = answerUpper.slice(0, 5)
+  return definition.replace(/[A-Za-z]+/g, (word) => {
+    const upper = word.toUpperCase()
+    const isExactMatch = upper === answerUpper
+    const sharesPrefix = upper.length >= 5 && prefix.length >= 5 && upper.slice(0, 5) === prefix
+    return isExactMatch || sharesPrefix ? '_'.repeat(word.length) : word
+  })
+}
+
 function buildEmojiGrid(guesses, answer) {
   return guesses
     .map((guess) => evaluateGuess(guess, answer).map((status) => SHARE_EMOJI[status]).join(''))
@@ -83,9 +163,11 @@ function buildEmojiGrid(guesses, answer) {
 }
 
 /** Formatted, LinkedIn-ready share text: emoji grid plus a short caption. */
-export function shareResult({ guesses, answer, won, date = new Date() }) {
+export function shareResult({ guesses, answer, won, hintsUsed = 0, date = new Date() }) {
   const grid = buildEmojiGrid(guesses, answer)
-  const scoreLabel = won ? `${guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`
+  const maxGuesses = getMaxGuesses(answer.length)
+  const scoreLabel = won ? `${guesses.length}/${maxGuesses}` : `X/${maxGuesses}`
+  const hintSuffix = hintsUsed > 0 ? ` (used ${hintsUsed} hint${hintsUsed > 1 ? 's' : ''} 💡)` : ''
   const dateLabel = date.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -93,11 +175,11 @@ export function shareResult({ guesses, answer, won, date = new Date() }) {
   })
   return [
     `Risky Word 🛡️ — ${answer.length} letters · ${dateLabel}`,
-    `Solved in ${scoreLabel} guesses`,
+    `Solved in ${scoreLabel} guesses${hintSuffix}`,
     '',
     grid,
     '',
-    `Play the London Insurance Market word game 👇`,
+    `Play the London Market Insurance word game 👇`,
     `https://riskyword.com`,
   ].join('\n')
 }
@@ -118,7 +200,11 @@ export function loadDailyState(key = dateKey()) {
   }
 }
 
-/** Persist today's game state: { guesses, status } where status is 'playing' | 'won' | 'lost'. */
+/**
+ * Persist today's game state: { guesses, status, hintsUsed, hintPositions }
+ * where status is 'playing' | 'won' | 'lost'. Hints are saved alongside the
+ * guesses so a refresh never resets or re-grants them.
+ */
 export function saveDailyState(state, key = dateKey()) {
   try {
     localStorage.setItem(STATE_PREFIX + key, JSON.stringify(state))
@@ -134,12 +220,16 @@ export function saveDailyState(state, key = dateKey()) {
 const STATS_KEY = 'riskyword:stats'
 
 function defaultStats() {
+  const guessDistribution = {}
+  for (let i = 1; i <= MAX_GUESSES_CAP; i++) guessDistribution[i] = 0
+
   return {
     currentStreak: 0,
     maxStreak: 0,
     gamesPlayed: 0,
     gamesWon: 0,
-    guessDistribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 },
+    gamesWonWithoutHints: 0,
+    guessDistribution,
     lastPlayedDate: null,
   }
 }
@@ -171,11 +261,12 @@ function saveStats(stats) {
 
 /**
  * Update lifetime stats after today's result. A win increments the current
- * streak (and max streak, if beaten) and tallies the guess count used; a
- * loss resets the current streak to 0. Idempotent for a given date —
- * calling it twice for the same day does not double-count.
+ * streak (and max streak, if beaten), tallies the guess count used, and —
+ * if no hints were used — the no-hint win count; a loss resets the current
+ * streak to 0. Idempotent for a given date — calling it twice for the same
+ * day does not double-count.
  */
-export function recordGameResult(won, guessesTaken, key = dateKey()) {
+export function recordGameResult(won, guessesTaken, hintsUsed = 0, key = dateKey()) {
   const stats = loadStats()
   if (stats.lastPlayedDate === key) return stats // already recorded today
 
@@ -184,8 +275,11 @@ export function recordGameResult(won, guessesTaken, key = dateKey()) {
     stats.gamesWon += 1
     stats.currentStreak += 1
     stats.maxStreak = Math.max(stats.maxStreak, stats.currentStreak)
-    const bucket = Math.min(Math.max(guessesTaken, 1), MAX_GUESSES)
+    const bucket = Math.min(Math.max(guessesTaken, 1), MAX_GUESSES_CAP)
     stats.guessDistribution[bucket] = (stats.guessDistribution[bucket] ?? 0) + 1
+    if (hintsUsed === 0) {
+      stats.gamesWonWithoutHints = (stats.gamesWonWithoutHints ?? 0) + 1
+    }
   } else {
     stats.currentStreak = 0
   }
@@ -213,13 +307,32 @@ export async function fetchDailyPlayerCount(key = dateKey()) {
   }
 }
 
-/** Increments today's play count once a game finishes. Never throws. */
+const COUNTED_PREFIX = 'riskyword:counted:'
+
+/**
+ * Increments today's play count once a game finishes. Never throws.
+ * Guards against double-counting the same browser for the same day (e.g. a
+ * caller bug, a fast reload, or a retried request) — once this succeeds for
+ * a given key, later calls for that key are skipped locally. This can't
+ * stop someone from hitting the public countapi endpoint directly, outside
+ * the app, but it does mean this client never contributes more than one hit
+ * per day on its own.
+ */
 export async function incrementDailyPlayerCount(key = dateKey()) {
   try {
+    if (localStorage.getItem(COUNTED_PREFIX + key)) return null
+
     const res = await fetch(`https://api.countapi.xyz/hit/${COUNTER_NAMESPACE}/${key}`)
     if (!res.ok) return null
     const data = await res.json()
-    return typeof data.value === 'number' ? data.value : null
+    if (typeof data.value !== 'number') return null
+
+    try {
+      localStorage.setItem(COUNTED_PREFIX + key, 'true')
+    } catch {
+      // ignore — worst case this guard is skipped, not that the hit fails
+    }
+    return data.value
   } catch {
     return null
   }

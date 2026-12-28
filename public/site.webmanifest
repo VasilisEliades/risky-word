@@ -1,0 +1,11 @@
+{
+  "name": "Risky Word",
+  "short_name": "Risky Word",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ],
+  "theme_color": "#0F5257",
+  "background_color": "#F6F3EC",
+  "display": "standalone"
+}
