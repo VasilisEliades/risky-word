@@ -290,18 +290,15 @@ export function recordGameResult(won, guessesTaken, hintsUsed = 0, key = dateKey
 }
 
 // ---------------------------------------------------------------------
-// Anonymous daily player counter (abacus.jasoncameron.dev — countapi.xyz's
-// original host went permanently offline, this is a drop-in replacement
-// with the same /get and /hit semantics and response shape)
+// Anonymous daily player counter — backed by our own /api/hit serverless
+// function (Upstash Redis), same-origin so it rides on Vercel's own bot
+// protection instead of being a bare, publicly-guessable third-party URL.
 // ---------------------------------------------------------------------
-
-const COUNTER_BASE = 'https://abacus.jasoncameron.dev'
-const COUNTER_NAMESPACE = 'riskyword.com'
 
 /** Read-only fetch of today's play count, for display on page load. Never throws. */
 export async function fetchDailyPlayerCount(key = dateKey()) {
   try {
-    const res = await fetch(`${COUNTER_BASE}/get/${COUNTER_NAMESPACE}/${key}`)
+    const res = await fetch(`/api/hit?date=${key}`)
     if (!res.ok) return null
     const data = await res.json()
     return typeof data.value === 'number' ? data.value : null
@@ -317,15 +314,19 @@ const COUNTED_PREFIX = 'riskyword:counted:'
  * Guards against double-counting the same browser for the same day (e.g. a
  * caller bug, a fast reload, or a retried request) — once this succeeds for
  * a given key, later calls for that key are skipped locally. This can't
- * stop someone from hitting the public counter endpoint directly, outside
- * the app, but it does mean this client never contributes more than one hit
- * per day on its own.
+ * stop someone from hitting the endpoint directly, outside the app, but it
+ * does mean this client never contributes more than one hit per day on its
+ * own.
  */
 export async function incrementDailyPlayerCount(key = dateKey()) {
   try {
     if (localStorage.getItem(COUNTED_PREFIX + key)) return null
 
-    const res = await fetch(`${COUNTER_BASE}/hit/${COUNTER_NAMESPACE}/${key}`)
+    const res = await fetch('/api/hit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ date: key }),
+    })
     if (!res.ok) return null
     const data = await res.json()
     if (typeof data.value !== 'number') return null
